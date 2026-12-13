@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoEntry Control</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px 12px 28px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #121212;
+      color: #f3f4f6;
+      max-width: 540px;
+      margin-inline: auto;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 8px; }
+    h1 { font-size: 18px; margin: 0; font-weight: 700; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #1f2937;
+      color: #93c5fd;
+      border: 1px solid #374151;
+    }
+    .refresh-btn {
+      min-height: 38px;
+      padding: 0 12px;
+      background: #22262e;
+      color: #f3f4f6;
+      border: 1px solid #3b4252;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card {
+      background: #1a1d24;
+      border: 1px solid #2c313c;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #9ca3af;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    select, input[type="number"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 10px;
+      font-size: 15px;
+      background: #111318;
+      color: #ffffff;
+      border: 1px solid #374151;
+      border-radius: 8px;
+    }
+    .status-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #12151b;
+      border: 1px solid #262b36;
+      font-size: 12px;
+      color: #d1d5db;
+    }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #252932;
+    }
+    .toggle-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .toggle-row:first-of-type { padding-top: 2px; }
+    .toggle-label { font-size: 14px; color: #f3f4f6; }
+    .toggle-sub { font-size: 11px; color: #9ca3af; display: block; }
+
+    /* Switch toggle rapi untuk sentuhan HP */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #374151;
+      transition: 0.2s;
+      border-radius: 26px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background-color: #22c55e; }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .chip-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #12151b;
+      border: 1px solid #2b303b;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .chip-toggle span { font-size: 13px; font-weight: 600; }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stepper input { text-align: center; font-weight: 700; }
+    .step-btn {
+      min-width: 44px;
+      min-height: 44px;
+      background: #252a34;
+      color: #f9fafb;
+      border: 1px solid #3c4352;
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .feedback {
+      font-size: 13px;
+      color: #86efac;
+      min-height: 20px;
+      margin-top: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="title-wrap">
+      <h1>AutoEntry</h1>
+      <span class="badge" id="connBadge">Preview</span>
+    </div>
+    <button type="button" class="refresh-btn" id="btnRefresh">Refresh</button>
+  </div>
+
+  <!-- 1. PILIH PAIR -->
+  <div class="card">
+    <div class="section-title">Pair Aktif</div>
+    <select id="pairSelect"></select>
+    <div class="status-box" id="statusSummary">Memuat status pair...</div>
+  </div>
+
+  <form id="autoEntryForm">
+    <!-- 2. MASTER & LOT -->
+    <div class="card">
+      <div class="section-title">1. Master & Ukuran Lot</div>
+      <div class="toggle-row">
+        <div>
+          <span class="toggle-label">Master AutoEntry</span>
+          <span class="toggle-sub">ON/OFF eksekusi entry pair ini</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="enableAutoEntry" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div style="margin-top:10px;">
+        <span class="toggle-label" style="display:block;margin-bottom:6px;">Ukuran Lot (InpLot)</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-step="-0.01">-</button>
+          <input type="number" id="inpLot" step="0.01" min="0.01" value="0.01" />
+          <button type="button" class="step-btn" data-step="0.01">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. ARAH ENTRY -->
+    <div class="card">
+      <div class="section-title">2. Arah Entry</div>
+      <div class="grid-2">
+        <div class="chip-toggle">
+          <span>Allow BUY</span>
+          <label class="switch">
+            <input type="checkbox" id="allowBuy" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="chip-toggle">
+          <span>Allow SELL</span>
+          <label class="switch">
+            <input type="checkbox" id="allowSell" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. KEYAKINAN -->
+    <div class="card">
+      <div class="section-title">3. Filter Keyakinan</div>
+      <div class="grid-2">
+        <div class="chip-toggle">
+          <span>65% Waspada</span>
+          <label class="switch"><input type="checkbox" id="key65" /><span class="slider"></span></label>
+        </div>
+        <div class="chip-toggle">
+          <span>70% Sedang</span>
+          <label class="switch"><input type="checkbox" id="key70" /><span class="slider"></span></label>
+        </div>
+        <div class="chip-toggle">
+          <span>78% Tinggi</span>
+          <label class="switch"><input type="checkbox" id="key78" /><span class="slider"></span></label>
+        </div>
+        <div class="chip-toggle">
+          <span>90% Sg. Tinggi</span>
+          <label class="switch"><input type="checkbox" id="key90" /><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. KONDISI EMA -->
+    <div class="card">
+      <div class="section-title">4. Kondisi EMA</div>
+      <div class="grid-2">
+        <div class="chip-toggle">
+          <span>Retest 1/2</span>
+          <label class="switch"><input type="checkbox" id="ema12" /><span class="slider"></span></label>
+        </div>
+        <div class="chip-toggle">
+          <span>Retest 1</span>
+          <label class="switch"><input type="checkbox" id="ema1" /><span class="slider"></span></label>
+        </div>
+        <div class="chip-toggle">
+          <span>Retest 2</span>
+          <label class="switch"><input type="checkbox" id="ema2" /><span class="slider"></span></label>
+        </div>
+        <div class="chip-toggle">
+          <span>Retest 3</span>
+          <label class="switch"><input type="checkbox" id="ema3" /><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. SESI WIB -->
+    <div class="card">
+      <div class="section-title">5. Filter Sesi WIB</div>
+      <div class="toggle-row">
+        <div>
+          <span class="toggle-label">Aktifkan Filter Sesi</span>
+          <span class="toggle-sub">Jika OFF, entry diizinkan 24 jam</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="useSesi" /><span class="slider"></span></label>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="chip-toggle">
+          <span>Asia Awal (00-06)</span>
+          <label class="switch"><input type="checkbox" id="asiaAwal" /><span class="slider"></span></label>
+        </div>
+        <div class="chip-toggle">
+          <span>Asia (07-13)</span>
+          <label class="switch"><input type="checkbox" id="asia" /><span class="slider"></span></label>
+        </div>
+        <div class="chip-toggle">
+          <span>London (14-19)</span>
+          <label class="switch"><input type="checkbox" id="london" /><span class="slider"></span></label>
+        </div>
+        <div class="chip-toggle">
+          <span>US Open (20-22)</span>
+          <label class="switch"><input type="checkbox" id="usOpen" /><span class="slider"></span></label>
+        </div>
+        <div class="chip-toggle">
+          <span>US Late (23)</span>
+          <label class="switch"><input type="checkbox" id="usLate" /><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-primary">Simpan Pengaturan Pair</button>
+    <div class="feedback" id="feedbackBox"></div>
+  </form>
+
+  <script>
+    const samplePairs = {
+      "XAUUSD": {
+        enableAutoEntry: false, lot: 0.01,
+        allowBuy: true, allowSell: true,
+        key65: false, key70: true, key78: true, key90: true,
+        ema12: false, ema1: true, ema2: true, ema3: true,
+        useSesi: true, asiaAwal: false, asia: true, london: true, usOpen: true, usLate: false
+      },
+      "ETHUSD": {
+        enableAutoEntry: true, lot: 0.15,
+        allowBuy: true, allowSell: true,
+        key65: false, key70: true, key78: true, key90: true,
+        ema12: false, ema1: true, ema2: true, ema3: true,
+        useSesi: false, asiaAwal: true, asia: true, london: true, usOpen: true, usLate: true
+      }
+    };
+
+    let pairsData = { ...samplePairs };
+    const isLiveServer = window.location.protocol.startsWith("http");
+
+    const pairSelect = document.getElementById("pairSelect");
+    const statusSummary = document.getElementById("statusSummary");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const connBadge = document.getElementById("connBadge");
+
+    function populatePairs(preferred) {
+      const keys = Object.keys(pairsData);
+      pairSelect.innerHTML = "";
+      keys.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        pairSelect.appendChild(opt);
+      });
+      if (preferred && pairsData[preferred]) pairSelect.value = preferred;
+      renderForm();
+    }
+
+    function renderForm() {
+      const pair = pairSelect.value;
+      const d = pairsData[pair];
+      if (!d) return;
+
+      document.getElementById("enableAutoEntry").checked = !!d.enableAutoEntry;
+      document.getElementById("inpLot").value = Number(d.lot || 0.01).toFixed(2);
+      document.getElementById("allowBuy").checked = !!d.allowBuy;
+      document.getElementById("allowSell").checked = !!d.allowSell;
+      document.getElementById("key65").checked = !!d.key65;
+      document.getElementById("key70").
